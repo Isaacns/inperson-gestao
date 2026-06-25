@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Clientes — INPERSON</title>
+<style>
+  :root{
+    --bg:#010510; --bg2:#04122a; --navy:#0a1f3c;
+    --cyan:#74B0D8; --cyan2:#9fd0ee; --ink:#e8f1fb; --muted:#7e97b5;
+    --line:rgba(116,176,216,.18); --glass:rgba(12,28,54,.55);
+    --ok:#37d39b; --warn:#f2c14e; --bad:#ff6b6b;
+    --font:'Century Gothic','Questrial',ui-rounded,'Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);
+    background:radial-gradient(1200px 700px at 80% -10%,#0b2545 0%,transparent 60%),
+               radial-gradient(900px 600px at -10% 110%,#06203f 0%,transparent 55%),var(--bg);
+    min-height:100vh}
+  a{color:var(--cyan)}
+  .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 60px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#0a2a4d,#06192f);border:1px solid var(--line);
+    font-weight:700;color:var(--cyan);font-size:18px;letter-spacing:.5px}
+  .brand h1{font-size:18px;margin:0;font-weight:600}
+  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;
+    backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .btn{appearance:none;border:1px solid var(--line);background:linear-gradient(135deg,#0e2a4d,#0a1f3c);
+    color:var(--ink);padding:10px 16px;border-radius:999px;font-family:var(--font);font-size:14px;
+    cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,#74B0D8,#3d83b8);color:#04101f;border:none;font-weight:600}
+  .btn.danger{border-color:rgba(255,107,107,.4);color:#ffb3b3}
+  .btn.sm{padding:6px 11px;font-size:12.5px}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  input,select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(2,10,22,.6);color:var(--ink);font-family:var(--font);font-size:14px;outline:none}
+  input:focus,select:focus{border-color:var(--cyan)}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 2px}
+  .field{margin-bottom:13px}
+  /* LOGIN */
+  #login{min-height:78vh;display:grid;place-items:center}
+  #login .card{width:100%;max-width:380px;padding:30px}
+  #login h2{margin:4px 0 4px;font-size:21px}
+  #login p.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+  .msg{font-size:13px;margin-top:12px;min-height:18px}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  /* APP */
+  #app{display:none}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .who{font-size:13px;color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-bottom:22px}
+  .kpi{padding:16px 17px}
+  .kpi .n{font-size:26px;font-weight:700;letter-spacing:.5px}
+  .kpi .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+  .kpi.bad .n{color:var(--bad)} .kpi.warn .n{color:var(--warn)} .kpi.ok .n{color:var(--ok)}
+  .section{padding:20px;margin-bottom:20px}
+  .section h3{margin:0 0 4px;font-size:16px}
+  .section .hint{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .row-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+  td .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;border:1px solid var(--line)}
+  .tag.tipo{color:var(--cyan2)}
+  .tag.pago{color:var(--ok);border-color:rgba(55,211,155,.4)}
+  .tag.pendente{color:var(--warn);border-color:rgba(242,193,78,.4)}
+  .tag.atrasado{color:var(--bad);border-color:rgba(255,107,107,.4)}
+  .empty{color:var(--muted);font-size:13px;padding:14px 4px}
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(1,5,16,.72);backdrop-filter:blur(4px);
+    display:none;place-items:center;padding:18px;z-index:50}
+  .modal-bg.show{display:grid}
+  .modal{width:100%;max-width:440px;padding:24px}
+  .modal h3{margin:0 0 16px;font-size:17px}
+  .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}.hide-sm{display:none}}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);border:1px solid var(--line);padding:12px 18px;border-radius:12px;
+    font-size:13.5px;opacity:0;transition:.25s;z-index:80;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{border-color:rgba(255,107,107,.5)} .toast.ok{border-color:rgba(55,211,155,.5)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);
+    border-top-color:var(--cyan);border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px}
+  @keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">iP</div>
+    <div><h1>Gestão de Clientes</h1><small>INPERSON · Painel Administrativo</small></div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="login">
+    <div class="card glass">
+      <h2>Acesso restrito</h2>
+      <p class="sub">Painel exclusivo para administradores INPERSON.</p>
+      <form id="loginForm">
+        <div class="field"><label>E-mail</label><input type="email" id="email" autocomplete="username" required></div>
+        <div class="field"><label>Senha</label><input type="password" id="password" autocomplete="current-password" required></div>
+        <button class="btn primary" style="width:100%;justify-content:center" id="loginBtn">Entrar</button>
+        <div class="msg" id="loginMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <div class="topbar">
+      <div class="who">Conectado como <strong id="meEmail"></strong></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" id="reloadBtn">↻ Atualizar</button>
+        <button class="btn sm" id="logoutBtn">Sair</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="section glass">
+      <div class="row-head">
+        <div><h3>Clientes</h3><p class="hint" style="margin:0">Cadastro, plano, acesso e senha.</p></div>
+        <button class="btn primary sm" id="newClientBtn">+ Novo cliente</button>
+      </div>
+      <div style="overflow-x:auto"><table id="clientsTable"><thead><tr>
+        <th>E-mail</th><th>Tipo</th><th class="hide-sm">Plano</th><th style="text-align:right">Ações</th>
+      </tr></thead><tbody id="clientsBody"></tbody></table></div>
+    </div>
+
+    <div class="section glass">
+      <div class="row-head">
+        <div><h3>Boletos</h3><p class="hint" style="margin:0">Selecione um cliente para lançar e gerenciar boletos.</p></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="boletoClient" style="min-width:220px"></select>
+          <button class="btn primary sm" id="newBoletoBtn" disabled>+ Boleto</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr>
+        <th>Vencimento</th><th>Valor</th><th>Status</th><th class="hide-sm">Documento</th><th style="text-align:right">Ações</th>
+      </tr></thead><tbody id="boletosBody"><tr><td colspan="5" class="empty">Selecione um cliente acima.</td></tr></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-bg" id="clientModal"><div class="modal glass">
+  <h3 id="clientModalTitle">Novo cliente</h3>
+  <div class="field"><label>E-mail</label><input type="email" id="cmEmail"></div>
+  <div class="grid2">
+    <div class="field"><label>Tipo</label><select id="cmTipo">
+      <option value="inperson_care">TI (inperson_care)</option>
+      <option value="inovar">Inovar</option>
+      <option value="financiamento">Financiamento</option>
+      <option value="consorcio">Consórcio</option>
+      <option value="admin">Admin</option>
+    </select></div>
+    <div class="field"><label>Plano</label><input type="text" id="cmPlano" placeholder="Pro, Gerenciado..."></div>
+  </div>
+  <div class="field" id="cmPwWrap"><label>Senha de acesso (mín. 6)</label><input type="text" id="cmSenha" placeholder="defina uma senha inicial"></div>
+  <div class="msg" id="cmMsg"></div>
+  <div class="actions">
+    <button class="btn" id="cmCancel">Cancelar</button>
+    <button class="btn primary" id="cmSave">Salvar</button>
+  </div>
+</div></div>
+
+<!-- MODAL SENHA -->
+<div class="modal-bg" id="pwModal"><div class="modal glass">
+  <h3>Redefinir senha</h3>
+  <p class="hint" id="pwWho" style="margin:-6px 0 14px"></p>
+  <div class="field"><label>Nova senha (mín. 6)</label><input type="text" id="pwNew" placeholder="nova senha"></div>
+  <div class="msg" id="pwMsg"></div>
+  <div class="actions">
+    <button class="btn" id="pwCancel">Cancelar</button>
+    <button class="btn primary" id="pwSave">Redefinir</button>
+  </div>
+</div></div>
+
+<!-- MODAL BOLETO -->
+<div class="modal-bg" id="boletoModal"><div class="modal glass">
+  <h3 id="boletoModalTitle">Novo boleto</h3>
+  <p class="hint" id="bmWho" style="margin:-6px 0 14px"></p>
+  <div class="grid2">
+    <div class="field"><label>Valor (R$)</label><input type="number" step="0.01" id="bmValor" placeholder="0,00"></div>
+    <div class="field"><label>Vencimento</label><input type="date" id="bmVenc"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>Status</label><select id="bmStatus">
+      <option value="pendente">Pendente</option><option value="pago">Pago</option><option value="atrasado">Atrasado</option>
+    </select></div>
+    <div class="field"><label>Nº documento (opcional)</label><input type="text" id="bmNum" placeholder="linha digitável"></div>
+  </div>
+  <div class="msg" id="bmMsg"></div>
+  <div class="actions">
+    <button class="btn" id="bmCancel">Cancelar</button>
+    <button class="btn primary" id="bmSave">Salvar</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://emyjzjadmxgbtmxnzazu.supabase.co';
+const SUPABASE_KEY='sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC';
+const FN=SUPABASE_URL+'/functions/v1/admin-clientes';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let me=null, clientes=[], boletos=[], editingClient=null, editingBoleto=null;
+const $=id=>document.getElementById(id);
+const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>{if(!d)return'—';const[y,m,day]=d.split('-');return day+'/'+m+'/'+y};
+const TIPOS={inperson_care:'TI',inovar:'Inovar',financiamento:'Financiamento',consorcio:'Consórcio',admin:'Admin'};
+
+function toast(msg,kind){const t=$('toast');t.textContent=msg;t.className='toast show '+(kind||'');setTimeout(()=>t.className='toast',3200);}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+
+async function adminCall(body){
+  const{data:{session}}=await sb.auth.getSession();
+  const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'resposta inválida'}));
+  if(!r.ok)throw new Error(j.error||('erro '+r.status));
+  return j;
+}
+
+/* ===== AUTH ===== */
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('loginBtn'),msg=$('loginMsg');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Entrando...';msg.className='msg';msg.textContent='';
+  const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){msg.className='msg err';msg.textContent='Falha no login: '+error.message;btn.disabled=false;btn.textContent='Entrar';return;}
+  const ok=await ensureAdmin(data.user);
+  if(!ok){await sb.auth.signOut();msg.className='msg err';msg.textContent='Esta conta não tem acesso de administrador.';btn.disabled=false;btn.textContent='Entrar';return;}
+  await boot();
+});
+
+async function ensureAdmin(user){
+  const{data}=await sb.from('clientes_portal').select('tipo_cliente').eq('email',user.email).maybeSingle();
+  return data && data.tipo_cliente==='admin';
+}
+
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload();};
+$('reloadBtn').onclick=()=>loadAll();
+
+async function boot(){
+  const{data:{user}}=await sb.auth.getUser();
+  me=user;$('meEmail').textContent=user.email;
+  $('login').style.display='none';$('app').style.display='block';
+  await loadAll();
+}
+
+/* ===== DATA ===== */
+async function loadAll(){
+  const[c,b]=await Promise.all([
+    sb.from('clientes_portal').select('*').order('criado_em',{ascending:false}),
+    sb.from('boletos').select('*').order('data_vencimento',{ascending:true})
+  ]);
+  clientes=c.data||[];boletos=b.data||[];
+  renderKpis();renderClients();fillBoletoClientSelect();renderBoletos();
+}
+
+function renderKpis(){
+  const porTipo=k=>clientes.filter(c=>c.tipo_cliente===k).length;
+  const pend=boletos.filter(b=>b.status==='pendente');
+  const atras=boletos.filter(b=>b.status==='atrasado');
+  const somaAtras=atras.reduce((s,b)=>s+Number(b.valor||0),0);
+  const k=[
+    {n:clientes.length,l:'Clientes',cls:''},
+    {n:porTipo('inovar')+porTipo('financiamento')+porTipo('consorcio'),l:'Com cobrança',cls:''},
+    {n:porTipo('inperson_care'),l:'TI / Care',cls:'ok'},
+    {n:pend.length,l:'Boletos a vencer',cls:'warn'},
+    {n:atras.length,l:'Inadimplentes',cls:'bad'},
+    {n:money(somaAtras),l:'Valor em atraso',cls:'bad'}
+  ];
+  $('kpis').innerHTML=k.map(x=>`<div class="kpi glass ${x.cls}"><div class="n">${x.n}</div><div class="l">${x.l}</div></div>`).join('');
+}
+
+function renderClients(){
+  const body=$('clientsBody');
+  if(!clientes.length){body.innerHTML='<tr><td colspan="4" class="empty">Nenhum cliente cadastrado.</td></tr>';return;}
+  body.innerHTML=clientes.map(c=>`<tr>
+    <td>${c.email}</td>
+    <td><span class="tag tipo">${TIPOS[c.tipo_cliente]||c.tipo_cliente}</span></td>
+    <td class="hide-sm">${c.plano||'—'}</td>
+    <td><div class="acts" style="justify-content:flex-end">
+      <button class="btn sm" data-edit="${c.email}">Editar</button>
+      <button class="btn sm" data-pw="${c.email}">Senha</button>
+      <button class="btn sm danger" data-del="${c.email}">Excluir</button>
+    </div></td></tr>`).join('');
+  body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openClientModal(b.dataset.edit));
+  body.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>openPwModal(b.dataset.pw));
+  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delClient(b.dataset.del));
+}
+
+function fillBoletoClientSelect(){
+  const sel=$('boletoClient');const prev=sel.value;
+  const cobrança=clientes.filter(c=>['inovar','financiamento','consorcio'].includes(c.tipo_cliente));
+  sel.innerHTML='<option value="">— selecione um cliente —</option>'+cobrança.map(c=>`<option value="${c.id}">${c.email} (${TIPOS[c.tipo_cliente]})</option>`).join('');
+  if(prev)sel.value=prev;
+  $('newBoletoBtn').disabled=!sel.value;
+}
+$('boletoClient').onchange=()=>{$('newBoletoBtn').disabled=!$('boletoClient').value;renderBoletos();};
+
+function renderBoletos(){
+  const cid=$('boletoClient').value;const body=$('boletosBody');
+  if(!cid){body.innerHTML='<tr><td colspan="5" class="empty">Selecione um cliente acima.</td></tr>';return;}
+  const list=boletos.filter(b=>b.cliente_id===cid);
+  if(!list.length){body.innerHTML='<tr><td colspan="5" class="empty">Nenhum boleto para este cliente.</td></tr>';return;}
+  body.innerHTML=list.map(b=>`<tr>
+    <td>${fmtDate(b.data_vencimento)}</td>
+    <td>${money(b.valor)}</td>
+    <td><span class="tag ${b.status}">${b.status}</span></td>
+    <td class="hide-sm" style="font-size:11px;color:var(--muted)">${b.numero_boleto||'—'}</td>
+    <td><div class="acts" style="justify-content:flex-end">
+      <button class="btn sm" data-be="${b.id}">Editar</button>
+      <button class="btn sm danger" data-bd="${b.id}">Excluir</button>
+    </div></td></tr>`).join('');
+  body.querySelectorAll('[data-be]').forEach(x=>x.onclick=()=>openBoletoModal(x.dataset.be));
+  body.querySelectorAll('[data-bd]').forEach(x=>x.onclick=()=>delBoleto(x.dataset.bd));
+}
+
+/* ===== CLIENTE MODAL ===== */
+function openClientModal(email){
+  editingClient=email?clientes.find(c=>c.email===email):null;
+  $('clientModalTitle').textContent=editingClient?'Editar cliente':'Novo cliente';
+  $('cmEmail').value=editingClient?editingClient.email:'';
+  $('cmEmail').disabled=!!editingClient;
+  $('cmTipo').value=editingClient?editingClient.tipo_cliente:'inovar';
+  $('cmPlano').value=editingClient?(editingClient.plano||''):'';
+  $('cmPwWrap').style.display=editingClient?'none':'block';
+  $('cmSenha').value='';$('cmMsg').textContent='';$('cmMsg').className='msg';
+  $('clientModal').classList.add('show');
+}
+$('newClientBtn').onclick=()=>openClientModal(null);
+$('cmCancel').onclick=()=>$('clientModal').classList.remove('show');
+$('cmSave').onclick=async()=>{
+  const email=$('cmEmail').value.trim().toLowerCase();
+  const tipo=$('cmTipo').value, plano=$('cmPlano').value.trim()||null;
+  const msg=$('cmMsg');msg.className='msg';
+  if(!email){msg.className='msg err';msg.textContent='Informe o e-mail.';return;}
+  const btn=$('cmSave');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Salvando...';
+  try{
+    if(editingClient){
+      const{error}=await sb.from('clientes_portal').update({tipo_cliente:tipo,plano,atualizado_em:new Date().toISOString()}).eq('email',email);
+      if(error)throw error;
+      toast('Cliente atualizado.','ok');
+    }else{
+      const senha=$('cmSenha').value;
+      if(senha.length<6){msg.className='msg err';msg.textContent='Senha de acesso mínima de 6 caracteres.';btn.disabled=false;btn.textContent='Salvar';return;}
+      await adminCall({action:'create_login',email,password:senha,tipo_cliente:tipo,plano});
+      toast('Cliente e login criados.','ok');
+    }
+    $('clientModal').classList.remove('show');await loadAll();
+  }catch(e){msg.className='msg err';msg.textContent=String(e.message||e);}
+  btn.disabled=false;btn.textContent='Salvar';
+};
+
+/* ===== SENHA MODAL ===== */
+function openPwModal(email){editingClient=clientes.find(c=>c.email===email);$('pwWho').textContent=email;$('pwNew').value='';$('pwMsg').textContent='';$('pwModal').classList.add('show');}
+$('pwCancel').onclick=()=>$('pwModal').classList.remove('show');
+$('pwSave').onclick=async()=>{
+  const senha=$('pwNew').value,msg=$('pwMsg');msg.className='msg';
+  if(senha.length<6){msg.className='msg err';msg.textContent='Mínimo de 6 caracteres.';return;}
+  const btn=$('pwSave');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  try{await adminCall({action:'reset_password',email:editingClient.email,password:senha});toast('Senha redefinida.','ok');$('pwModal').classList.remove('show');}
+  catch(e){msg.className='msg err';msg.textContent=String(e.message||e);}
+  btn.disabled=false;btn.textContent='Redefinir';
+};
+
+async function delClient(email){
+  if(email===me.email){toast('Você não pode excluir a si mesmo.','err');return;}
+  if(!confirm('Excluir o cliente '+email+'? Isso remove o login e todos os boletos dele.'))return;
+  try{await adminCall({action:'delete_login',email});toast('Cliente removido.','ok');await loadAll();}
+  catch(e){toast(String(e.message||e),'err');}
+}
+
+/* ===== BOLETO MODAL ===== */
+function openBoletoModal(id){
+  const cid=$('boletoClient').value;
+  editingBoleto=id?boletos.find(b=>b.id===id):null;
+  const cli=clientes.find(c=>c.id===cid);
+  $('boletoModalTitle').textContent=editingBoleto?'Editar boleto':'Novo boleto';
+  $('bmWho').textContent=cli?cli.email:'';
+  $('bmValor').value=editingBoleto?editingBoleto.valor:'';
+  $('bmVenc').value=editingBoleto?editingBoleto.data_vencimento:todayISO();
+  $('bmStatus').value=editingBoleto?editingBoleto.status:'pendente';
+  $('bmNum').value=editingBoleto?(editingBoleto.numero_boleto||''):'';
+  $('bmMsg').textContent='';$('boletoModal').classList.add('show');
+}
+$('newBoletoBtn').onclick=()=>openBoletoModal(null);
+$('bmCancel').onclick=()=>$('boletoModal').classList.remove('show');
+$('bmSave').onclick=async()=>{
+  const cid=$('boletoClient').value,msg=$('bmMsg');msg.className='msg';
+  const valor=parseFloat($('bmValor').value),venc=$('bmVenc').value;
+  if(!valor||valor<=0){msg.className='msg err';msg.textContent='Informe um valor válido.';return;}
+  if(!venc){msg.className='msg err';msg.textContent='Informe o vencimento.';return;}
+  const payload={cliente_id:cid,valor,data_vencimento:venc,status:$('bmStatus').value,numero_boleto:$('bmNum').value.trim()||null};
+  const btn=$('bmSave');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Salvando...';
+  try{
+    if(editingBoleto){const{error}=await sb.from('boletos').update(payload).eq('id',editingBoleto.id);if(error)throw error;toast('Boleto atualizado.','ok');}
+    else{const{error}=await sb.from('boletos').insert(payload);if(error)throw error;toast('Boleto lançado.','ok');}
+    $('boletoModal').classList.remove('show');await loadAll();
+  }catch(e){msg.className='msg err';msg.textContent=String(e.message||e);}
+  btn.disabled=false;btn.textContent='Salvar';
+};
+async function delBoleto(id){
+  if(!confirm('Excluir este boleto?'))return;
+  try{const{error}=await sb.from('boletos').delete().eq('id',id);if(error)throw error;toast('Boleto excluído.','ok');await loadAll();}
+  catch(e){toast(String(e.message||e),'err');}
+}
+
+/* ===== SESSÃO PERSISTENTE ===== */
+(async()=>{
+  const{data:{user}}=await sb.auth.getUser();
+  if(user&&await ensureAdmin(user))boot();
+})();
+</script>
+</body>
+</html>
