@@ -5,40 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gestão de Clientes — INPERSON</title>
 <style>
+  /* ══════════════════════════════════════════════════════════
+     PADRÃO AURA — INPERSON  (idêntico a sistema.inpersonaltec.com.br)
+     Tokens --ip-*, liquid glass, aurora de fundo, aura do cursor.
+     Nomes de classe legados (.btn/.glass/.kpi) preservados: o JS
+     gera `class="kpi glass ${x.cls}"` dinamicamente.
+     ══════════════════════════════════════════════════════════ */
   :root{
-    --bg:#010510; --bg2:#04122a; --navy:#0a1f3c;
-    --cyan:#74B0D8; --cyan2:#9fd0ee; --ink:#e8f1fb; --muted:#7e97b5;
-    --line:rgba(116,176,216,.18); --glass:rgba(12,28,54,.55);
-    --ok:#37d39b; --warn:#f2c14e; --bad:#ff6b6b;
-    --font:'Century Gothic','Questrial',ui-rounded,'Segoe UI',system-ui,sans-serif;
+    --ip-bg:#010510; --ip-bg-2:#050A16; --ip-surface:#080F1E; --ip-surface-2:#0C1426;
+    --ip-border:#15223A; --ip-border-2:#21344E;
+    --ip-accent:#74B0D8; --ip-accent-2:#5B9BC4; --ip-accent-dim:rgba(116,176,216,.12);
+    --ip-text:#FAFAFA; --ip-muted:#8FA3BE; --ip-faint:#52647F;
+    --ip-ok:#5FBF8F; --ip-warn:#D9A441; --ip-danger:#D9655B;
+    --ip-radius:16px; --ip-radius-sm:10px;
+    --ip-font:"Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    /* liquid glass */
+    --glass-bg:linear-gradient(135deg, rgba(124,176,216,.10), rgba(255,255,255,.02));
+    --glass-brd:rgba(150,190,225,.16);
+    --glass-blur:blur(22px) saturate(150%);
+    --glass-shadow:0 10px 36px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 30px rgba(116,176,216,.04);
+    /* aliases legados */
+    --bg:var(--ip-bg); --cyan:var(--ip-accent); --cyan2:var(--ip-accent-2);
+    --ink:var(--ip-text); --muted:var(--ip-muted); --line:var(--glass-brd);
+    --ok:var(--ip-ok); --warn:var(--ip-warn); --bad:var(--ip-danger);
+    --navy:var(--ip-surface-2); --font:var(--ip-font);
+  }
+  [data-theme="claro"]{
+    --ip-bg:#EEF3F9; --ip-bg-2:#E4ECF5; --ip-surface:#FFFFFF; --ip-surface-2:#F5F8FC;
+    --ip-border:#DCE5F0; --ip-border-2:#C6D4E4;
+    --ip-accent:#3E7FB0; --ip-accent-2:#5B9BC4; --ip-accent-dim:rgba(62,127,176,.12);
+    --ip-text:#0C1B33; --ip-muted:#4A5B73; --ip-faint:#8394AB;
+    --ip-ok:#2E9E6B; --ip-warn:#C08A1E; --ip-danger:#C6483E;
+    --glass-bg:#FFFFFF; --glass-brd:#DCE5F0;
+    --glass-shadow:0 8px 24px rgba(12,27,51,.07), inset 0 1px 0 rgba(255,255,255,.6);
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:var(--font);color:var(--ink);
-    background:radial-gradient(1200px 700px at 80% -10%,#0b2545 0%,transparent 60%),
-               radial-gradient(900px 600px at -10% 110%,#06203f 0%,transparent 55%),var(--bg);
-    min-height:100vh}
-  a{color:var(--cyan)}
-  .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 60px}
+  body{margin:0;font-family:var(--ip-font);font-weight:400;color:var(--ip-text);
+    background:var(--ip-bg);-webkit-font-smoothing:antialiased;letter-spacing:.2px;
+    overflow-x:hidden;min-height:100vh}
+  a{color:var(--ip-accent)}
+
+  /* ── AURORA DE FUNDO ── */
+  .ip-bgfx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .ip-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;mix-blend-mode:screen;will-change:transform}
+  .ip-blob.b1{width:46vw;height:46vw;left:-8vw;top:-10vw;background:radial-gradient(circle,#1f5e8a,transparent 70%);animation:ip-aurora 22s ease-in-out infinite}
+  .ip-blob.b2{width:40vw;height:40vw;right:-6vw;top:8vh;background:radial-gradient(circle,#0e3a5c,transparent 70%);animation:ip-aurora 28s ease-in-out infinite reverse}
+  .ip-blob.b3{width:50vw;height:50vw;left:18vw;bottom:-22vw;background:radial-gradient(circle,#14506e,transparent 70%);animation:ip-aurora 34s ease-in-out infinite}
+  [data-theme="claro"] .ip-blob{opacity:.16;filter:blur(80px)}
+
+  /* ── AURA QUE SEGUE O CURSOR ── */
+  .ip-aura{position:fixed;left:50%;top:35%;width:540px;height:540px;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+    background:radial-gradient(circle, rgba(116,176,216,.14), rgba(116,176,216,.045) 42%, transparent 64%);
+    mix-blend-mode:screen;filter:blur(6px);will-change:left,top;
+    transition:left .28s cubic-bezier(.2,.8,.2,1), top .28s cubic-bezier(.2,.8,.2,1)}
+  [data-theme="claro"] .ip-aura{opacity:.35;mix-blend-mode:multiply}
+
+  @keyframes ip-aurora{0%{transform:translate(0,0) scale(1)}33%{transform:translate(5%,-4%) scale(1.12)}66%{transform:translate(-4%,5%) scale(.94)}100%{transform:translate(0,0) scale(1)}}
+  @keyframes ip-glow{0%,100%{filter:drop-shadow(0 0 5px rgba(116,176,216,.45))}50%{filter:drop-shadow(0 0 20px rgba(116,176,216,.95))}}
+  @keyframes ip-breathe-soft{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  @keyframes ip-fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){
+    .ip-blob,.ip-aura,.logo,.ip-aura-chip{animation:none!important;transition:none!important}
+  }
+
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 18px 60px;animation:ip-fadeup .5s ease both}
+
+  /* ── MARCA ── */
   .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
   .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
-    background:linear-gradient(135deg,#0a2a4d,#06192f);border:1px solid var(--line);
-    font-weight:700;color:var(--cyan);font-size:18px;letter-spacing:.5px}
+    background:var(--glass-bg);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);
+    font-weight:700;color:var(--ip-accent);font-size:18px;letter-spacing:.5px;
+    animation:ip-glow 4.5s ease-in-out infinite, ip-breathe-soft 6s ease-in-out infinite}
   .brand h1{font-size:18px;margin:0;font-weight:600}
-  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
-  .glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;
-    backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
-  .btn{appearance:none;border:1px solid var(--line);background:linear-gradient(135deg,#0e2a4d,#0a1f3c);
-    color:var(--ink);padding:10px 16px;border-radius:999px;font-family:var(--font);font-size:14px;
-    cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
-  .btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
-  .btn.primary{background:linear-gradient(135deg,#74B0D8,#3d83b8);color:#04101f;border:none;font-weight:600}
-  .btn.danger{border-color:rgba(255,107,107,.4);color:#ffb3b3}
+  .brand small{display:block;color:var(--ip-muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .ip-aura-chip{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:2.4px;
+    text-transform:uppercase;color:var(--ip-accent);border:1px solid var(--glass-brd);border-radius:999px;
+    padding:3px 10px;background:rgba(116,176,216,.07);
+    box-shadow:0 0 16px rgba(116,176,216,.28), inset 0 0 10px rgba(116,176,216,.08);
+    animation:ip-breathe-soft 3.4s ease-in-out infinite}
+  .ip-aura-chip .s{color:var(--ip-accent);animation:ip-glow 3s ease-in-out infinite}
+
+  /* ── ALTERNADOR DE TEMA ── */
+  .ip-theme{position:fixed;top:16px;right:16px;z-index:60;width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;color:var(--ip-accent);
+    background:var(--glass-bg);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);
+    box-shadow:var(--glass-shadow);transition:.18s}
+  .ip-theme:hover{transform:translateY(-1px);border-color:var(--ip-accent)}
+  .ip-theme svg{width:18px;height:18px}
+
+  /* ── LIQUID GLASS ── */
+  .glass{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    border:1px solid var(--glass-brd);border-radius:var(--ip-radius);box-shadow:var(--glass-shadow)}
+
+  /* ── BOTÕES ── */
+  .btn{position:relative;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:10px 16px;border-radius:var(--ip-radius-sm);border:1px solid var(--glass-brd);
+    background:rgba(255,255,255,.04);backdrop-filter:blur(8px);color:var(--ip-text);
+    font-family:var(--ip-font);font-size:14px;letter-spacing:.4px;cursor:pointer;transition:.18s;overflow:hidden}
+  .btn:hover{background:rgba(116,176,216,.12);border-color:var(--ip-accent);transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{border-color:var(--ip-accent);
+    background:linear-gradient(135deg,var(--ip-accent),var(--ip-accent-2));color:#03101c;font-weight:600}
+  .btn.primary:hover{box-shadow:0 8px 22px rgba(116,176,216,.35)}
+  .btn.primary::after{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(circle at 50% 130%, rgba(255,255,255,.4), transparent 58%);
+    opacity:0;transition:.28s;pointer-events:none}
+  .btn.primary:hover::after{opacity:.55}
+  .btn.danger{border-color:rgba(217,101,91,.45);color:var(--ip-danger);background:rgba(217,101,91,.06)}
+  .btn.danger:hover{background:rgba(217,101,91,.14);border-color:var(--ip-danger)}
   .btn.sm{padding:6px 11px;font-size:12.5px}
   .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-  input,select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
-    background:rgba(2,10,22,.6);color:var(--ink);font-family:var(--font);font-size:14px;outline:none}
-  input:focus,select:focus{border-color:var(--cyan)}
-  label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 2px}
+  [data-theme="claro"] .btn{background:#F0F5FA;backdrop-filter:none}
+  [data-theme="claro"] .btn:hover{background:var(--ip-accent-dim)}
+  [data-theme="claro"] .btn.primary{color:#FFFFFF}
+
+  /* ── CAMPOS ── */
+  input,select{width:100%;padding:12px 14px;border-radius:var(--ip-radius-sm);
+    border:1px solid var(--glass-brd);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);
+    color:var(--ip-text);font-family:var(--ip-font);font-size:14px;outline:none;transition:.18s}
+  input:focus,select:focus{border-color:var(--ip-accent);box-shadow:0 0 0 3px var(--ip-accent-dim)}
+  [data-theme="claro"] input,[data-theme="claro"] select{background:#FFFFFF;backdrop-filter:none}
+  label{display:block;font-size:12px;color:var(--ip-muted);margin:0 0 5px 2px}
   .field{margin-bottom:13px}
   /* TOGGLE EXIBIR SENHA */
   .pw{position:relative}
@@ -95,13 +183,54 @@
   .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);
     border-top-color:var(--cyan);border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px}
   @keyframes r{to{transform:rotate(360deg)}}
+
+  /* ── AJUSTES AURA sobre os componentes existentes ── */
+  #login,#app{position:relative;z-index:1}
+  #login .card{animation:ip-fadeup .55s ease both}
+  .kpi .n{color:var(--ip-accent)}
+  .kpi.bad .n{color:var(--ip-danger)} .kpi.warn .n{color:var(--ip-warn)} .kpi.ok .n{color:var(--ip-ok)}
+  .kpi{transition:.18s} .kpi:hover{transform:translateY(-2px);border-color:var(--ip-accent)}
+  th,td{border-bottom:1px solid var(--glass-brd)}
+  th{color:var(--ip-muted)}
+  tbody tr{transition:.15s}
+  tbody tr:hover{background:var(--ip-accent-dim)}
+  .tag{border:1px solid var(--glass-brd)}
+  .tag.tipo{color:var(--ip-accent-2)}
+  .tag.pago{color:var(--ip-ok);border-color:rgba(95,191,143,.4)}
+  .tag.pendente{color:var(--ip-warn);border-color:rgba(217,164,65,.4)}
+  .tag.atrasado{color:var(--ip-danger);border-color:rgba(217,101,91,.4)}
+  .msg.err{color:var(--ip-danger)} .msg.ok{color:var(--ip-ok)}
+  .modal-bg{background:rgba(1,5,16,.72);backdrop-filter:blur(6px)}
+  [data-theme="claro"] .modal-bg{background:rgba(12,27,51,.28)}
+  .modal{animation:ip-fadeup .28s ease both}
+  .toast{background:var(--glass-bg);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);
+    box-shadow:var(--glass-shadow);color:var(--ip-text)}
+  .toast.err{border-color:rgba(217,101,91,.5)} .toast.ok{border-color:rgba(95,191,143,.5)}
+  .empty{color:var(--ip-muted)}
+  .pw-eye:hover{color:var(--ip-accent)}
 </style>
 </head>
 <body>
+<!-- AURORA DE FUNDO -->
+<div class="ip-bgfx" aria-hidden="true">
+  <div class="ip-blob b1"></div><div class="ip-blob b2"></div><div class="ip-blob b3"></div>
+</div>
+
+<!-- ALTERNADOR DE TEMA -->
+<button class="ip-theme" id="themeBtn" type="button" aria-label="Alternar tema" title="Alternar tema">
+  <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+  </svg>
+</button>
+
 <div class="wrap">
   <div class="brand">
     <div class="logo">iP</div>
-    <div><h1>Gestão de Clientes</h1><small>INPERSON · Painel Administrativo</small></div>
+    <div>
+      <h1>Gestão de Clientes</h1>
+      <small>INPERSON · Painel Administrativo</small>
+    </div>
+    <span class="ip-aura-chip" style="margin-left:auto"><span class="s">◆</span> Aura</span>
   </div>
 
   <!-- LOGIN -->
@@ -214,6 +343,35 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ═══ PADRÃO AURA — mesma implementação de sistema.inpersonaltec.com.br ═══ */
+(function auraInit(){
+  if(document.querySelector('.ip-aura')) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var el=document.createElement('div'); el.className='ip-aura'; document.body.appendChild(el);
+  var raf=0, cx=innerWidth/2, cy=innerHeight*0.35;
+  window.addEventListener('mousemove',function(e){
+    cx=e.clientX; cy=e.clientY;
+    if(!raf){ raf=requestAnimationFrame(function(){ el.style.left=cx+'px'; el.style.top=cy+'px'; raf=0; }); }
+  },{passive:true});
+})();
+
+(function themeInit(){
+  var SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  function set(v){
+    document.documentElement.dataset.theme=v;
+    var i=document.getElementById('themeIcon'); if(i) i.innerHTML = (v==='claro'? SUN : MOON);
+    try{ localStorage.setItem('ip_theme',v); }catch(e){}
+  }
+  var saved='escuro';
+  try{ saved=localStorage.getItem('ip_theme')||'escuro'; }catch(e){}
+  set(saved);
+  var b=document.getElementById('themeBtn');
+  if(b) b.addEventListener('click',function(){
+    set(document.documentElement.dataset.theme==='claro'?'escuro':'claro');
+  });
+})();
+
 const SUPABASE_URL='https://emyjzjadmxgbtmxnzazu.supabase.co';
 const SUPABASE_KEY='sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC';
 const FN=SUPABASE_URL+'/functions/v1/admin-clientes';
