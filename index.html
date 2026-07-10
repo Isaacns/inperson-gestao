@@ -2,8 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Gestão de Clientes — INPERSON</title>
+<meta name="description" content="Painel administrativo INPERSON — gestão de clientes, planos e boletos.">
+<meta name="theme-color" content="#010510">
+<link rel="icon" type="image/png" href="ip-icon.png">
+<link rel="apple-touch-icon" href="ip-mark.png">
 <style>
   /* ══════════════════════════════════════════════════════════
      PADRÃO AURA — INPERSON  (idêntico a sistema.inpersonaltec.com.br)
@@ -71,14 +75,29 @@
 
   .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 18px 60px;animation:ip-fadeup .5s ease both}
 
+  /* ── MARCA D'ÁGUA VIVA (logo oficial respirando) ── */
+  .ip-watermark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;
+    width:min(58vw,560px);opacity:.05;pointer-events:none;user-select:none;
+    animation:ip-breathe 9s ease-in-out infinite;filter:blur(.4px)}
+  [data-theme="claro"] .ip-watermark{opacity:.045}
+  @keyframes ip-breathe{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.05}
+    50%{transform:translate(-50%,-50%) scale(1.05);opacity:.09}}
+
   /* ── MARCA ── */
   .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  .logo{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:grid;place-items:center;
     background:var(--glass-bg);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);
-    font-weight:700;color:var(--ip-accent);font-size:18px;letter-spacing:.5px;
     animation:ip-glow 4.5s ease-in-out infinite, ip-breathe-soft 6s ease-in-out infinite}
+  .logo img{width:30px;height:30px;display:block;object-fit:contain}
   .brand h1{font-size:18px;margin:0;font-weight:600}
   .brand small{display:block;color:var(--ip-muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .ip-lockup{display:block;width:190px;max-width:70%;margin:0 auto 18px;
+    filter:drop-shadow(0 0 14px rgba(116,176,216,.45));
+    animation:ip-glow 5s ease-in-out infinite, ip-breathe-soft 6s ease-in-out infinite}
+  .ip-footer{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:8px;
+    color:var(--ip-faint);font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+  .ip-footer img{width:104px;opacity:.55;transition:.25s}
+  .ip-footer img:hover{opacity:.9}
   .ip-aura-chip{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:2.4px;
     text-transform:uppercase;color:var(--ip-accent);border:1px solid var(--glass-brd);border-radius:999px;
     padding:3px 10px;background:rgba(116,176,216,.07);
@@ -208,6 +227,44 @@
   .toast.err{border-color:rgba(217,101,91,.5)} .toast.ok{border-color:rgba(95,191,143,.5)}
   .empty{color:var(--ip-muted)}
   .pw-eye:hover{color:var(--ip-accent)}
+
+  /* ══════════════ MOBILE ══════════════ */
+  @media (max-width:720px){
+    .wrap{padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+    .ip-theme{top:12px;right:12px;width:34px;height:34px}
+    .brand{gap:10px;margin-bottom:16px;padding-right:44px}
+    .brand h1{font-size:16px}
+    .brand small{font-size:10px;letter-spacing:1.2px}
+    .ip-aura-chip{display:none}
+    .ip-watermark{width:88vw;opacity:.04}
+    .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+    .kpi{padding:14px}
+    .kpi .n{font-size:22px}
+    .section{padding:16px 14px}
+    .row-head{flex-direction:column;align-items:stretch}
+    .row-head>div:last-child{display:flex;gap:8px}
+    .row-head select{min-width:0;flex:1}
+    /* alvos de toque >= 44px */
+    .btn{min-height:44px;padding:11px 16px}
+    .btn.sm{min-height:38px;padding:9px 12px}
+    input,select{min-height:44px;font-size:16px} /* 16px evita zoom no iOS */
+    td .acts{gap:8px}
+    td .acts .btn{flex:1;justify-content:center}
+    .modal{max-width:100%;padding:20px 16px;border-radius:16px}
+    .modal-bg{padding:12px;align-items:flex-end}
+    .modal .actions{flex-direction:column-reverse}
+    .modal .actions .btn{width:100%}
+    .grid2{grid-template-columns:1fr}
+    .toast{left:12px;right:12px;transform:translateY(20px);max-width:none;bottom:calc(14px + env(safe-area-inset-bottom))}
+    .toast.show{transform:translateY(0)}
+    /* aura do cursor não faz sentido em toque */
+    .ip-aura{display:none}
+  }
+  @media (max-width:400px){
+    .kpis{grid-template-columns:1fr}
+    .ip-lockup{width:160px}
+  }
+  @media (hover:none){ .ip-aura{display:none} .kpi:hover{transform:none} }
 </style>
 </head>
 <body>
@@ -215,6 +272,7 @@
 <div class="ip-bgfx" aria-hidden="true">
   <div class="ip-blob b1"></div><div class="ip-blob b2"></div><div class="ip-blob b3"></div>
 </div>
+<img class="ip-watermark" src="ip-hero.png" alt="" aria-hidden="true">
 
 <!-- ALTERNADOR DE TEMA -->
 <button class="ip-theme" id="themeBtn" type="button" aria-label="Alternar tema" title="Alternar tema">
@@ -225,7 +283,7 @@
 
 <div class="wrap">
   <div class="brand">
-    <div class="logo">iP</div>
+    <div class="logo"><img src="ip-mark.png" alt="INPERSON" width="30" height="30"></div>
     <div>
       <h1>Gestão de Clientes</h1>
       <small>INPERSON · Painel Administrativo</small>
@@ -236,6 +294,7 @@
   <!-- LOGIN -->
   <div id="login">
     <div class="card glass">
+      <img class="ip-lockup" src="ip-hz.png" alt="INPERSON — Personal Tecnológico">
       <h2>Acesso restrito</h2>
       <p class="sub">Painel exclusivo para administradores INPERSON.</p>
       <form id="loginForm">
@@ -280,6 +339,11 @@
       <div style="overflow-x:auto"><table><thead><tr>
         <th>Vencimento</th><th>Valor</th><th>Status</th><th class="hide-sm">Documento</th><th style="text-align:right">Ações</th>
       </tr></thead><tbody id="boletosBody"><tr><td colspan="5" class="empty">Selecione um cliente acima.</td></tr></tbody></table></div>
+    </div>
+
+    <div class="ip-footer">
+      <img src="ip-hz.png" alt="INPERSON">
+      <span><span class="ip-aura-chip"><span class="s">◆</span> Aura</span></span>
     </div>
   </div>
 </div>
